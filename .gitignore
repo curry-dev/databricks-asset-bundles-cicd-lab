@@ -1,0 +1,16 @@
+# Local credentials and Databricks-generated state
+.databricks/
+.databrickscfg
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.DS_Store
+/full-project.zip

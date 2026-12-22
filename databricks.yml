@@ -1,0 +1,37 @@
+# One entry point for deploying notebooks, Jobs and a Lakeflow declarative pipeline.
+bundle:
+  name: retail-bundle-cicd-lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog where tables are created.
+    default: main
+  cluster_id:
+    description: Existing interactive/all-purpose cluster ID for Jobs exercises.
+  input_path:
+    description: Uploaded demo CSV location accessible to the Job.
+    default: /Volumes/main/default/landing/orders.csv
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: main
+  test:
+    mode: development
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: main
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: main

@@ -1,0 +1,14 @@
+# Alternative declarative pipeline exercise, not invoked by the batch Job.
+# Deploys as a separate resource; set catalog/schema permissions first.
+resources:
+  pipelines:
+    retail_quality_pipeline:
+      name: ${bundle.name}-${bundle.target}-quality
+      catalog: ${var.catalog}
+      schema: retail_bundle_${bundle.target}_pipeline
+      serverless: true
+      configuration:
+        retail.source_table: ${var.catalog}.retail_bundle_${bundle.target}.silver_current_orders
+      libraries:
+        - notebook:
+            path: ../src/pipelines/retail_quality.py

@@ -1,0 +1,39 @@
+resources:
+  jobs:
+    retail_orders_job:
+      name: ${bundle.name}-${bundle.target}-retail-orders
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema_name
+          default: retail_bundle_${bundle.target}
+        - name: input_path
+          default: ${var.input_path}
+      tasks:
+        - task_key: ingest_orders
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/01_ingest_orders.py
+            base_parameters:
+              catalog: '{{job.parameters.catalog}}'
+              schema_name: '{{job.parameters.schema_name}}'
+              input_path: '{{job.parameters.input_path}}'
+        - task_key: transform_orders
+          depends_on:
+            - task_key: ingest_orders
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/02_transform_orders.py
+            base_parameters:
+              catalog: '{{job.parameters.catalog}}'
+              schema_name: '{{job.parameters.schema_name}}'
+        - task_key: validate_orders
+          depends_on:
+            - task_key: transform_orders
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/03_validate_orders.py
+            base_parameters:
+              catalog: '{{job.parameters.catalog}}'
+              schema_name: '{{job.parameters.schema_name}}'
